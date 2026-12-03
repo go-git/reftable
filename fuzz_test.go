@@ -6,10 +6,18 @@ import (
 	"testing"
 )
 
+// fataler is the part of testing.TB that corpusTable uses. go-118-fuzz-build,
+// which builds the OSS-Fuzz fuzzers, replaces testing.F with a type that does
+// not implement all of testing.TB.
+type fataler interface {
+	Helper()
+	Fatal(args ...any)
+}
+
 // corpusTable writes a table with enough refs and reflogs to build a
 // multi-level index for every section, which is where the offsets that a
 // reader follows out of the file live.
-func corpusTable(t testing.TB, refs, logs int, cfg Config) []byte {
+func corpusTable(t fataler, refs, logs int, cfg Config) []byte {
 	t.Helper()
 
 	hashSize := 20
